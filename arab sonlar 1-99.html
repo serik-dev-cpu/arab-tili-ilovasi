@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 dan 99 gacha — Arabcha sonlar qoidasi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f1a;
+  --card:#161928;
+  --border:#252840;
+  --gold:#f0c040;
+  --gold2:#e8a820;
+  --correct:#2ecc71;
+  --wrong:#e74c3c;
+  --text:#f0ede4;
+  --muted:#7a7a9a;
+  --purple:#7b5ea7;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.screen{width:100%;max-width:520px;padding:64px 16px 32px;display:none;flex-direction:column;align-items:center;gap:20px}
+.screen.active{display:flex}
+
+/* ===== KIRISH EKRANI ===== */
+.app-logo{font-size:60px;margin-bottom:4px}
+.app-title{font-size:32px;font-weight:900;text-align:center;line-height:1.2}
+.app-title span{color:var(--gold);display:block;font-family:'Traditional Arabic',serif;font-size:44px;direction:rtl}
+.app-sub{color:var(--muted);font-size:14px;text-align:center}
+
+.lang-toggle{display:flex;gap:0;border:2px solid var(--gold);border-radius:14px;overflow:hidden;width:100%}
+.lang-btn{flex:1;padding:14px;font-size:16px;font-weight:800;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:.2s}
+.lang-btn.active{background:var(--gold);color:#1a1000}
+
+.name-label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;align-self:flex-start}
+.name-input{width:100%;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:18px 20px;font-size:22px;font-weight:800;color:var(--text);outline:none;transition:.2s;text-align:center}
+.name-input:focus{border-color:var(--gold)}
+.name-input::placeholder{color:var(--muted);font-weight:400;font-size:16px}
+
+.start-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;border:none;border-radius:16px;padding:20px;font-size:20px;font-weight:900;cursor:pointer;transition:.2s;letter-spacing:.5px}
+.start-btn:hover{transform:scale(1.02)}
+.start-btn:disabled{opacity:.4;cursor:default;transform:none}
+
+/* ===== BOSQICH TANLASH ===== */
+.welcome-name{font-size:24px;font-weight:900;text-align:center}
+.welcome-name span{color:var(--gold)}
+.bosqich-card{width:100%;background:var(--card);border:2px solid var(--border);border-radius:18px;padding:22px 24px;cursor:pointer;display:flex;align-items:center;gap:18px;transition:.2s}
+.bosqich-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.b-icon{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;flex-shrink:0;font-family:'Traditional Arabic',serif;direction:rtl}
+.b1 .b-icon{background:rgba(240,192,64,.15);color:var(--gold)}
+.b2 .b-icon{background:rgba(123,94,167,.2);color:#a78bda}
+.b3 .b-icon{background:rgba(46,204,113,.12);color:var(--correct)}
+.b4 .b-icon{background:rgba(231,76,60,.12);color:#ff8a73}
+.b-info h3{font-size:17px;font-weight:800;margin-bottom:3px}
+.b-info p{font-size:13px;color:var(--muted)}
+.b-arrow{margin-left:auto;color:var(--muted);font-size:20px}
+
+/* ===== QUIZ ===== */
+.quiz-top{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.q-info{font-size:13px;color:var(--muted);font-weight:700}
+.q-score{font-size:13px;font-weight:800;color:var(--gold)}
+.prog-wrap{width:100%;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .4s}
+
+.type-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;align-self:flex-start}
+.badge-theory{background:rgba(123,94,167,.2);color:#c4a8ff;border:1px solid rgba(123,94,167,.3)}
+.badge-practice{background:rgba(240,192,64,.12);color:var(--gold);border:1px solid rgba(240,192,64,.25)}
+
+.q-card{width:100%;background:var(--card);border:2px solid var(--border);border-radius:20px;padding:28px 24px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),#a78bda)}
+.q-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.q-text{font-size:16px;line-height:1.7;margin-bottom:4px}
+.ar-show{font-family:'Traditional Arabic','Amiri',serif;font-size:42px;direction:rtl;text-align:center;color:var(--gold);display:block;padding:14px 0;line-height:1.5}
+
+.opts{display:flex;flex-direction:column;gap:10px;width:100%}
+.opt{background:var(--card);border:2px solid var(--border);border-radius:13px;padding:15px 18px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:.18s;text-align:left;width:100%;color:var(--text);font-size:15px;line-height:1.5}
+.opt:hover:not(:disabled){border-color:var(--gold);background:rgba(240,192,64,.06)}
+.opt-key{min-width:28px;height:28px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted);flex-shrink:0;margin-top:1px}
+.opt.correct{border-color:var(--correct);background:rgba(46,204,113,.08)}
+.opt.correct .opt-key{background:var(--correct);color:#fff}
+.opt.wrong{border-color:var(--wrong);background:rgba(231,76,60,.08)}
+.opt.wrong .opt-key{background:var(--wrong);color:#fff}
+.opt:disabled{cursor:default}
+
+.opt-ar{font-family:'Traditional Arabic','Amiri',serif;font-size:20px;color:var(--gold);direction:rtl;display:block;margin-top:2px}
+
+.fb{width:100%;border-radius:13px;padding:16px 18px;font-size:14px;line-height:1.6;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3)}
+.fb.bad{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3)}
+.fb-t{font-weight:800;font-size:15px;margin-bottom:4px}
+.fb.ok .fb-t{color:var(--correct)}
+.fb.bad .fb-t{color:var(--wrong)}
+.fb-kir{color:var(--muted);font-size:12px;margin-top:5px;font-style:italic}
+
+.nav{display:flex;gap:10px;width:100%}
+.btn-next{flex:1;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;border:none;border-radius:13px;padding:17px;font-size:17px;font-weight:900;cursor:pointer;display:none;transition:.2s}
+.btn-next.show{display:block}
+.btn-next:hover{transform:scale(1.02)}
+.btn-back-sm{background:var(--card);color:var(--muted);border:2px solid var(--border);border-radius:13px;padding:17px 20px;font-size:14px;font-weight:700;cursor:pointer;display:none;transition:.2s}
+.btn-back-sm.show{display:block}
+
+/* ===== GAP TUZISH (4-BOSQICH) ===== */
+.gt-uz{width:100%;background:var(--card);border:2px solid var(--border);border-radius:18px;padding:20px;text-align:center}
+.gt-uz-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.gt-uz-text{font-size:22px;font-weight:800}
+
+.gt-answer{width:100%;min-height:74px;background:var(--bg);border:2px dashed var(--border);border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;direction:rtl;transition:.2s}
+.gt-answer.has-items{border-style:solid;border-color:var(--gold);justify-content:flex-start}
+.gt-chip{background:rgba(240,192,64,.15);border:2px solid var(--gold);border-radius:10px;padding:8px 14px;font-family:'Traditional Arabic','Amiri',serif;font-size:24px;color:var(--gold);cursor:pointer;direction:rtl}
+
+.gt-bank{width:100%;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:rtl}
+.gt-word{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:12px 18px;font-family:'Traditional Arabic','Amiri',serif;font-size:26px;color:var(--text);cursor:pointer;transition:.18s;direction:rtl}
+.gt-word:hover{border-color:var(--gold);background:rgba(240,192,64,.08)}
+.gt-word.used{opacity:0;pointer-events:none;transform:scale(.8)}
+
+.gt-check{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;border:none;border-radius:14px;padding:17px;font-size:16px;font-weight:900;cursor:pointer;transition:.2s}
+.gt-check:disabled{opacity:.4;cursor:default}
+.gt-clear{width:100%;background:var(--card);color:var(--muted);border:2px solid var(--border);border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer}
+
+/* ===== HISOBOT ===== */
+.res-header{text-align:center}
+.res-emoji{font-size:72px;display:block;margin-bottom:8px}
+.res-name{font-size:22px;font-weight:900;margin-bottom:4px}
+.res-name span{color:var(--gold)}
+.res-big{font-size:56px;font-weight:900;color:var(--gold);line-height:1}
+.res-pct{font-size:14px;color:var(--muted);margin-top:4px}
+
+.stat-grid{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat-box{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.stat-n{font-size:28px;font-weight:900;color:var(--gold)}
+.stat-l{font-size:12px;color:var(--muted);margin-top:2px}
+
+.stat-row{width:100%;background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.stat-row-name{font-size:15px;font-weight:800}
+.stat-row-nums{text-align:right}
+.stat-row-pct{font-size:20px;font-weight:900;display:block}
+.stat-row-sub{font-size:11px;color:var(--muted)}
+
+.err-log{width:100%;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px}
+.err-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gold);margin-bottom:14px}
+.err-item{border-bottom:1px solid var(--border);padding:12px 0;font-size:13px;line-height:1.6}
+.err-item:last-child{border-bottom:none}
+.err-q{font-weight:700;margin-bottom:4px;font-size:14px}
+.err-right{color:var(--correct);font-size:13px;margin-top:4px}
+.err-hint{color:var(--muted);font-size:12px;margin-top:3px}
+.err-ar{font-family:'Traditional Arabic','Amiri',serif;font-size:22px;color:var(--gold);direction:rtl;display:block;margin:4px 0}
+
+.btn-restart{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;border:none;border-radius:14px;padding:18px;font-size:17px;font-weight:900;cursor:pointer;transition:.2s}
+.btn-restart:hover{transform:scale(1.02)}
+.btn-menu{width:100%;background:var(--card);color:var(--muted);border:2px solid var(--border);border-radius:14px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-menu:hover{border-color:var(--muted);color:var(--text)}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ===== 1. KIRISH ===== -->
+<div class="screen active" id="s-login">
+  <div class="app-logo">🕌</div>
+  <div class="app-title">1 dan 99 gacha<br><span style="font-size:18px;color:var(--muted);font-family:inherit;direction:ltr;font-weight:700">Arabcha sonlar qoidasi testi</span></div>
+  <p class="app-sub">Sonlar 1–10, 11–20, 21–99 qoidalari · Nazariy va amaliy</p>
+
+  <div class="lang-toggle" id="langToggle">
+    <button class="lang-btn active" onclick="setLang('lotin')">🔤 Lotin</button>
+    <button class="lang-btn" onclick="setLang('kirill')">Кирилл</button>
+  </div>
+
+  <div class="name-label" id="nameLabel">Ismingiz</div>
+  <input class="name-input" id="nameInput" placeholder="Masalan: Sardor" maxlength="30" oninput="checkName()" onkeydown="if(event.key==='Enter')tryStart()"/>
+  <button class="start-btn" id="startBtn" disabled onclick="tryStart()">🚀 Boshlash</button>
+</div>
+
+<!-- ===== 2. BOSQICH TANLASH ===== -->
+<div class="screen" id="s-menu">
+  <div class="welcome-name" id="welcomeName"></div>
+  <div class="bosqich-card b1" onclick="startBosqich(1)">
+    <div class="b-icon">١٠</div>
+    <div class="b-info"><h3 id="m-b1">1-Bosqich</h3><p id="m-b1s">Sonlar 1–10</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+  <div class="bosqich-card b2" onclick="startBosqich(2)">
+    <div class="b-icon">٢٠</div>
+    <div class="b-info"><h3 id="m-b2">2-Bosqich</h3><p id="m-b2s">Sonlar 11–20</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+  <div class="bosqich-card b3" onclick="startBosqich(3)">
+    <div class="b-icon">٩٩</div>
+    <div class="b-info"><h3 id="m-b3">3-Bosqich</h3><p id="m-b3s">Sonlar 21–99</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+  <!-- 4-BOSQICH: GAP TUZISH -->
+  <div class="bosqich-card b4" onclick="chooseGtLevel()">
+    <div class="b-icon" style="background:rgba(231,76,60,.12);color:#ff8a73">✍️</div>
+    <div class="b-info"><h3 id="m-b4">4-Bosqich</h3><p id="m-b4s">Gap tuzish · So'zlarni tartibga keltirish</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+  <!-- MA'LUMOT BAZASI TUGMASI -->
+  <div class="bosqich-card" onclick="showDB()" style="background:rgba(240,192,64,.06);border-color:rgba(240,192,64,.3)">
+    <div class="b-icon" style="background:rgba(240,192,64,.15);color:var(--gold);font-size:26px">📖</div>
+    <div class="b-info"><h3 id="m-db">Ma'lumot bazasi</h3><p id="m-dbs">Sonlar qoidasi 1–99 · Ko'rib yuklab olish</p></div>
+    <div class="b-arrow">↓</div>
+  </div>
+  <!-- STATISTIKA TUGMASI -->
+  <div class="bosqich-card" onclick="showStats()" style="background:rgba(123,94,167,.08);border-color:rgba(123,94,167,.3)">
+    <div class="b-icon" style="background:rgba(123,94,167,.18);color:#a78bda;font-size:26px">📊</div>
+    <div class="b-info"><h3 id="m-stats">Statistika</h3><p id="m-statss">Barcha bosqichlar yig'indisi</p></div>
+    <div class="b-arrow">↓</div>
+  </div>
+</div>
+
+
+<!-- ===== DB EKRANI ===== -->
+<div class="screen" id="s-db">
+  <div style="width:100%;display:flex;align-items:center;gap:12px;margin-bottom:4px">
+    <button onclick="goMenu()" style="background:var(--card);border:2px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">← Orqaga</button>
+    <div style="font-size:18px;font-weight:900">📖 <span id="db-title">Sonlar qoidasi</span></div>
+  </div>
+  <div id="dbContent" style="width:100%"></div>
+  <button onclick="downloadDB()" style="width:100%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;border:none;border-radius:14px;padding:18px;font-size:16px;font-weight:900;cursor:pointer;margin-top:4px">🖨 PDF sifatida saqlash (chop etish)</button>
+</div>
+
+<!-- ===== STATISTIKA EKRANI ===== -->
+<div class="screen" id="s-stats">
+  <div style="width:100%;display:flex;align-items:center;gap:12px;margin-bottom:4px">
+    <button onclick="goMenu()" style="background:var(--card);border:2px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer" id="statsBack">← Orqaga</button>
+    <div style="font-size:18px;font-weight:900" id="statsTitle">📊 Statistika</div>
+  </div>
+
+  <div class="stat-box" style="width:100%;padding:24px">
+    <div class="stat-n" id="statsTotalPct" style="font-size:40px">—</div>
+    <div class="stat-l" id="statsTotalSub">—</div>
+  </div>
+
+  <div style="width:100%;display:flex;flex-direction:column;gap:10px" id="statsRows"></div>
+
+  <p style="color:var(--muted);font-size:12px;text-align:center;line-height:1.6" id="statsNote"></p>
+</div>
+
+<!-- ===== 3. QUIZ ===== -->
+<div class="screen" id="s-quiz">
+  <div class="quiz-top">
+    <div class="q-info" id="qInfo">1 / 5</div>
+    <div class="q-score" id="qScore">⭐ 0</div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+  <div class="type-badge" id="typeBadge"></div>
+  <div class="q-card">
+    <div class="q-label" id="qLabel"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back-sm" id="btnBack" onclick="goMenu()">← Menyu</button>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">Keyingi →</button>
+  </div>
+</div>
+
+<!-- ===== GAP TUZISH: DARAJA TANLASH ===== -->
+<div class="screen" id="s-gt-level">
+  <div class="app-logo">✍️</div>
+  <div class="app-title" id="gtLevelTitle">Gap tuzish<br><span style="font-size:15px;color:var(--muted);font-family:inherit;direction:ltr;font-weight:700" id="gtLevelSub">Darajani tanlang</span></div>
+
+  <div class="bosqich-card" onclick="startGapTuzish('boshlangich')" style="background:rgba(46,204,113,.06);border-color:rgba(46,204,113,.3)">
+    <div class="b-icon" style="background:rgba(46,204,113,.15);color:var(--correct)">🌱</div>
+    <div class="b-info"><h3 id="gtLvlBegTitle">Boshlang'ich</h3><p id="gtLvlBegSub">2 so'zli oddiy iboralar · 1–99 aralash</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+
+  <div class="bosqich-card" onclick="startGapTuzish('advanced')" style="background:rgba(231,76,60,.06);border-color:rgba(231,76,60,.3)">
+    <div class="b-icon" style="background:rgba(231,76,60,.15);color:#ff8a73">🔥</div>
+    <div class="b-info"><h3 id="gtLvlAdvTitle">Advanced</h3><p id="gtLvlAdvSub">Ot, sifat, fe'l aralash jumlalar · 11–99</p></div>
+    <div class="b-arrow">→</div>
+  </div>
+
+  <button class="btn-back-sm show" onclick="goMenu()" id="gtLevelBack" style="margin-top:8px">← Menyu</button>
+</div>
+
+<!-- ===== 3b. GAP TUZISH (4-BOSQICH) ===== -->
+<div class="screen" id="s-gt">
+  <div class="quiz-top">
+    <div class="q-info" id="gtInfo">1 / 10</div>
+    <div class="q-score" id="gtScore">⭐ 0</div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="gtProgBar" style="width:0%"></div></div>
+  <div class="type-badge badge-practice" id="gtBadge">✍️ Gap tuzish</div>
+
+  <div class="gt-uz">
+    <div class="gt-uz-label" id="gtUzLabel">Quyidagi iborani arabchada tuzing:</div>
+    <div class="gt-uz-text" id="gtUzText"></div>
+  </div>
+
+  <div class="gt-answer" id="gtAnswer"></div>
+
+  <div class="gt-bank" id="gtBank"></div>
+
+  <div class="fb" id="gtFb"></div>
+
+  <button class="gt-clear" id="gtClearBtn" onclick="gtClear()">↺ Tozalash</button>
+  <div class="nav">
+    <button class="btn-back-sm" id="gtBtnBack" onclick="goMenu()">← Menyu</button>
+    <button class="btn-next" id="gtBtnNext" onclick="gtNext()">Keyingi →</button>
+  </div>
+</div>
+
+<!-- ===== 4. HISOBOT ===== -->
+<div class="screen" id="s-result">
+  <div class="res-header">
+    <span class="res-emoji" id="resEmoji"></span>
+    <div class="res-name" id="resName"></div>
+    <div class="res-big" id="resBig"></div>
+    <div class="res-pct" id="resPct"></div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-n" id="stTotal"></div><div class="stat-l" id="stTL">Savol</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--correct)" id="stOk"></div><div class="stat-l" id="stOkL">To'g'ri</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--wrong)" id="stErr"></div><div class="stat-l" id="stErrL">Xato</div></div>
+  </div>
+  <div class="err-log" id="errLog"></div>
+  <button class="btn-restart" onclick="restartSame()" id="btnRestart">🔄 Qayta urinish</button>
+  <button class="btn-menu" onclick="goMenu()">← Bosh menyu</button>
+</div>
+
+<script>
+
+// ========== MA'LUMOT BAZASI ==========
+const DB_DATA = {
+  lotin: {
+    title: "Sonlar qoidasi — 1 dan 99 gacha",
+    sections: [
+      {
+        range: "1 – 2 soni",
+        color: "#c9a84c",
+        rule: "So'z BIRLIKDA, Tanvinli ZAMMA (ٌ) oladi. Son so'zdan KEYIN keladi. Jins BIR XIL bo'ladi (son va so'z bir jinsda).",
+        examples: [
+          { ar: "كِتَابٌ وَاحِدٌ", uz: "1 ta kitob (muzakkar)" },
+          { ar: "مَدْرَسَةٌ وَاحِدَةٌ", uz: "1 ta maktab (muannas)" },
+          { ar: "بَيْتَانِ اثْنَانِ", uz: "2 ta uy (muzakkar)" },
+          { ar: "طَالِبَتَانِ اثْنَتَانِ", uz: "2 ta talaba qiz (muannas)" },
+        ],
+        note: "1 va 2 soni ISTISNO — son so'zdan KEYIN yoziladi. Jins mos: muzakkar so'zga وَاحِدٌ, muannas so'zga وَاحِدَةٌ."
+      },
+      {
+        range: "3 – 10 soni",
+        color: "#e07b39",
+        rule: "So'z KO'PLIKDA, Tanvinli KASRA (ٍ) oladi. Son so'zdan OLDIN keladi. Jins TESKARI bo'ladi — bu arabcha grammatikaning eng muhim qoidasi!",
+        examples: [
+          { ar: "ثَلَاثَةُ كُتُبٍ", uz: "3 ta kitob — kitob muzakkar, son muannas (ة bilan)" },
+          { ar: "ثَلَاثُ بَنَاتٍ", uz: "3 ta qiz — qiz muannas, son muzakkar (ة siz)" },
+          { ar: "خَمْسَةُ رِجَالٍ", uz: "5 ta erkak — erkak muzakkar, son muannas" },
+          { ar: "خَمْسُ نِسَاءٍ", uz: "5 ta ayol — ayol muannas, son muzakkar" },
+          { ar: "عَشَرَةُ أَوْلَادٍ", uz: "10 ta bola — bola muzakkar, son muannas" },
+        ],
+        note: "Jins teskari qoidasi: so'z muzakkar → son muannas (ة bilan). So'z muannas → son muzakkar (ة siz). Bu 3–10 uchun MAJBURIY!"
+      },
+      {
+        range: "11 – 12 soni (alohida qoida)",
+        color: "#5b8dd9",
+        rule: "11 va 12 soni so'z jinsi bilan MOS keladi. 11: أَحَدَ عَشَرَ (muzakkar) / إِحْدَى عَشْرَةَ (muannas). 12: اثْنَا عَشَرَ (muzakkar) / اثْنَتَا عَشْرَةَ (muannas). So'z birlik + Tanvinli FATHA (ً).",
+        examples: [
+          { ar: "أَحَدَ عَشَرَ كِتَابًا", uz: "11 ta kitob (kitob muzakkar)" },
+          { ar: "إِحْدَى عَشْرَةَ مَدْرَسَةً", uz: "11 ta maktab (maktab muannas)" },
+          { ar: "اثْنَا عَشَرَ قَلَمًا", uz: "12 ta qalam (qalam muzakkar)" },
+          { ar: "اثْنَتَا عَشْرَةَ طَالِبَةً", uz: "12 ta talaba qiz (muannas)" },
+        ],
+        note: "11 va 12 jins bo'yicha o'zgaradi. 13–19 esa jins TESKARI bo'ladi."
+      },
+      {
+        range: "13 – 19 soni",
+        color: "#7b5ea7",
+        rule: "So'z BIRLIKDA, Tanvinli FATHA (ً) oladi. Son so'zdan OLDIN keladi. Jins TESKARI: bir xonali qism (3–9) teskari, o'nlik qism (عَشَرَ) mos.",
+        examples: [
+          { ar: "ثَلَاثَةَ عَشَرَ كِتَابًا", uz: "13 ta kitob — kitob muzakkar, ثَلَاثَة muannas" },
+          { ar: "ثَلَاثَ عَشْرَةَ طَالِبَةً", uz: "13 ta talaba qiz — talaba muannas, ثَلَاث muzakkar" },
+          { ar: "خَمْسَةَ عَشَرَ قَلَمًا", uz: "15 ta qalam — qalam muzakkar, خَمْسَة muannas" },
+          { ar: "تِسْعَةَ عَشَرَ رَجُلًا", uz: "19 ta erkak — erkak muzakkar, تِسْعَة muannas" },
+        ],
+        note: "13–19: bir xonali qism TESKARI, عَشَرَ/عَشْرَةَ esa mos jinsda keladi. So'z har doim birlik + fatha."
+      },
+      {
+        range: "20 soni",
+        color: "#7b5ea7",
+        rule: "عِشْرُونَ — jins bo'yicha O'ZGARMAYDI. So'z birlik + Tanvinli FATHA (ً). Son so'zdan oldin keladi.",
+        examples: [
+          { ar: "عِشْرُونَ كِتَابًا", uz: "20 ta kitob" },
+          { ar: "عِشْرُونَ طَالِبَةً", uz: "20 ta talaba qiz" },
+        ],
+        note: "20, 30, 40 ... 90 sonlari (o'nliklar) jins bo'yicha o'zgarmaydi."
+      },
+      {
+        range: "21 – 99 (Aralash sonlar)",
+        color: "#2ecc71",
+        rule: "So'z BIRLIKDA, Tanvinli FATHA (ً) oladi. Tartib: bir xonali son + وَ + o'nlik + so'z. Bir xonali qism 3–9 bo'lsa, jins TESKARI; 1 va 2 bo'lsa, jins MOS.",
+        examples: [
+          { ar: "أَرْبَعَةٌ وَعِشْرُونَ كِتَابًا", uz: "24 ta kitob — 4 muannas (kitob muzakkar)" },
+          { ar: "أَرْبَعٌ وَعِشْرُونَ طَالِبَةً", uz: "24 ta talaba qiz — 4 muzakkar (talaba muannas)" },
+          { ar: "وَاحِدٌ وَثَلَاثُونَ قَلَمًا", uz: "31 ta qalam — 1 muzakkar (qalam muzakkar, mos)" },
+          { ar: "خَمْسَةٌ وَتِسْعُونَ رَجُلًا", uz: "95 ta erkak" },
+          { ar: "تِسْعَةٌ وَتِسْعُونَ اِسْمًا", uz: "99 ta ism" },
+        ],
+        note: "21–99: o'nliklar (عِشْرُونَ, ثَلَاثُونَ...) jins bo'yicha o'zgarmaydi. Faqat bir xonali qism jins qoidasiga bo'ysunadi."
+      }
+    ],
+    gender: {
+      title: "🔤 Jins (Muzakkar va Muannas) qoidasi",
+      color: "#e74c3c",
+      rules: [
+        { label: "Muzakkar (مُذَكَّر) — erkak jins", text: "Erkak kishilar, ة harfsiz so'zlar odatda muzakkar: رَجُلٌ (erkak), كِتَابٌ (kitob), قَلَمٌ (qalam), بَيْتٌ (uy)." },
+        { label: "Muannas (مُؤَنَّث) — urg'ochi jins", text: "Ayol kishilar + ة bilan tugagan so'zlar: مَدْرَسَةٌ (maktab), طَالِبَةٌ (talaba qiz), سَيَّارَةٌ (mashina). Istisnolar: أُمٌّ (ona), أَرْضٌ (yer) — ة siz, lekin muannas." },
+        { label: "Teskari jins qoidasi (3–10 va 13–19)", text: "Son muannas bo'lsa (ة bilan tugasa), so'z muzakkar (erkak) bo'ladi. Son muzakkar bo'lsa (ة siz), so'z muannas (urg'ochi) bo'ladi. Masalan: ثَلَاثَةُ كُتُبٍ (3 ta kitob) — kitob muzakkar, son muannas." },
+      ]
+    },
+    compare: [
+      ["Qoida", "1–2", "3–10", "11–12", "13–19", "20–99"],
+      ["So'z shakli", "Birlik", "Ko'plik", "Birlik", "Birlik", "Birlik"],
+      ["Tanvin turi", "Zamma ٌ", "Kasra ٍ", "Fatha ً", "Fatha ً", "Fatha ً"],
+      ["Son o'rni", "Keyin", "Oldin", "Oldin", "Oldin", "Oldin"],
+      ["Jins", "Mos", "Teskari", "Mos", "Teskari", "Teskari/Mos"],
+    ]
+  },
+  kirill: {
+    title: "Сонлар қоидаси — 1 дан 99 гача",
+    sections: [
+      {
+        range: "1 – 2 сони",
+        color: "#c9a84c",
+        rule: "Сўз БИРЛИКДА, Танвинли ЗАММА (ٌ) олади. Сон сўздан КЕЙИН келади. Жинс БИР ХИЛ бўлади (сон ва сўз бир жинсда).",
+        examples: [
+          { ar: "كِتَابٌ وَاحِدٌ", uz: "1 та китоб (музаккар)" },
+          { ar: "مَدْرَسَةٌ وَاحِدَةٌ", uz: "1 та мактаб (муаннас)" },
+          { ar: "بَيْتَانِ اثْنَانِ", uz: "2 та уй (музаккар)" },
+          { ar: "طَالِبَتَانِ اثْنَتَانِ", uz: "2 та талаба қиз (муаннас)" },
+        ],
+        note: "1 ва 2 сони ИСТИСНО — сон сўздан КЕЙИН ёзилади. Жинс мос: музаккар сўзга وَاحِدٌ, муаннас сўзга وَاحِدَةٌ."
+      },
+      {
+        range: "3 – 10 сони",
+        color: "#e07b39",
+        rule: "Сўз КЎПЛИКДА, Танвинли КАСРА (ٍ) олади. Сон сўздан ОЛДИН келади. Жинс ТЕСКАРИ бўлади — бу арабча грамматиканинг энг муҳим қоидаси!",
+        examples: [
+          { ar: "ثَلَاثَةُ كُتُبٍ", uz: "3 та китоб — китоб музаккар, сон муаннас (ة билан)" },
+          { ar: "ثَلَاثُ بَنَاتٍ", uz: "3 та қиз — қиз муаннас, сон музаккар (ة сиз)" },
+          { ar: "خَمْسَةُ رِجَالٍ", uz: "5 та эркак — эркак музаккар, сон муаннас" },
+          { ar: "خَمْسُ نِسَاءٍ", uz: "5 та аёл — аёл муаннас, сон музаккар" },
+          { ar: "عَشَرَةُ أَوْلَادٍ", uz: "10 та бола — бола музаккар, сон муаннас" },
+        ],
+        note: "Жинс тескари қоидаси: сўз музаккар → сон муаннас (ة билан). Сўз муаннас → сон музаккар (ة сиз). Бу 3–10 учун МАЖБУРИЙ!"
+      },
+      {
+        range: "11 – 12 сони (алоҳида қоида)",
+        color: "#5b8dd9",
+        rule: "11 ва 12 сони сўз жинси билан МОС келади. 11: أَحَدَ عَشَرَ (музаккар) / إِحْدَى عَشْرَةَ (муаннас). 12: اثْنَا عَشَرَ (музаккар) / اثْنَتَا عَشْرَةَ (муаннас). Сўз бирлик + Танвинли ФАТҲА (ً).",
+        examples: [
+          { ar: "أَحَدَ عَشَرَ كِتَابًا", uz: "11 та китоб (китоб музаккар)" },
+          { ar: "إِحْدَى عَشْرَةَ مَدْرَسَةً", uz: "11 та мактаб (мактаб муаннас)" },
+          { ar: "اثْنَا عَشَرَ قَلَمًا", uz: "12 та қалам (қалам музаккар)" },
+          { ar: "اثْنَتَا عَشْرَةَ طَالِبَةً", uz: "12 та талаба қиз (муаннас)" },
+        ],
+        note: "11 ва 12 жинс бўйича ўзгаради. 13–19 эса жинс ТЕСКАРИ бўлади."
+      },
+      {
+        range: "13 – 19 сони",
+        color: "#7b5ea7",
+        rule: "Сўз БИРЛИКДА, Танвинли ФАТҲА (ً) олади. Сон сўздан ОЛДИН келади. Жинс ТЕСКАРИ: бир хонали қисм (3–9) тескари, ўнлик қисм (عَشَرَ) мос.",
+        examples: [
+          { ar: "ثَلَاثَةَ عَشَرَ كِتَابًا", uz: "13 та китоб — китоб музаккар, ثَلَاثَة муаннас" },
+          { ar: "ثَلَاثَ عَشْرَةَ طَالِبَةً", uz: "13 та талаба қиз — талаба муаннас, ثَلَاث музаккар" },
+          { ar: "خَمْسَةَ عَشَرَ قَلَمًا", uz: "15 та қалам — қалам музаккар, خَمْسَة муаннас" },
+          { ar: "تِسْعَةَ عَشَرَ رَجُلًا", uz: "19 та эркак — эркак музаккар, تِسْعَة муаннас" },
+        ],
+        note: "13–19: бир хонали қисм ТЕСКАРИ, عَشَرَ/عَشْرَةَ эса мос жинсда келади. Сўз ҳар доим бирлик + фатҳа."
+      },
+      {
+        range: "20 сони",
+        color: "#7b5ea7",
+        rule: "عِشْرُونَ — жинс бўйича ЎЗГАРМАЙДИ. Сўз бирлик + Танвинли ФАТҲА (ً). Сон сўздан олдин келади.",
+        examples: [
+          { ar: "عِشْرُونَ كِتَابًا", uz: "20 та китоб" },
+          { ar: "عِشْرُونَ طَالِبَةً", uz: "20 та талаба қиз" },
+        ],
+        note: "20, 30, 40 ... 90 сонлари (ўнликлар) жинс бўйича ўзгармайди."
+      },
+      {
+        range: "21 – 99 (Аралаш сонлар)",
+        color: "#2ecc71",
+        rule: "Сўз БИРЛИКДА, Танвинли ФАТҲА (ً) олади. Тартиб: бир хонали сон + وَ + ўнлик + сўз. Бир хонали қисм 3–9 бўлса, жинс ТЕСКАРИ; 1 ва 2 бўлса, жинс МОС.",
+        examples: [
+          { ar: "أَرْبَعَةٌ وَعِشْرُونَ كِتَابًا", uz: "24 та китоб — 4 муаннас (китоб музаккар)" },
+          { ar: "أَرْبَعٌ وَعِشْرُونَ طَالِبَةً", uz: "24 та талаба қиз — 4 музаккар (талаба муаннас)" },
+          { ar: "وَاحِدٌ وَثَلَاثُونَ قَلَمًا", uz: "31 та қалам — 1 музаккар (қалам музаккар, мос)" },
+          { ar: "خَمْسَةٌ وَتِسْعُونَ رَجُلًا", uz: "95 та эркак" },
+          { ar: "تِسْعَةٌ وَتِسْعُونَ اِسْمًا", uz: "99 та исм" },
+        ],
+        note: "21–99: ўнликлар (عِشْرُونَ, ثَلَاثُونَ...) жинс бўйича ўзгармайди. Фақат бир хонали қисм жинс қоидасига бўйсунади."
+      }
+    ],
+    gender: {
+      title: "🔤 Жинс (Музаккар ва Муаннас) қоидаси",
+      color: "#e74c3c",
+      rules: [
+        { label: "Музаккар (مُذَكَّر) — эркак жинс", text: "Эркак кишилар, ة ҳарфсиз сўзлар одатда музаккар: رَجُلٌ (эркак), كِتَابٌ (китоб), قَلَمٌ (қалам), بَيْتٌ (уй)." },
+        { label: "Муаннас (مُؤَنَّث) — урғочи жинс", text: "Аёл кишилар + ة билан тугаган сўзлар: مَدْرَسَةٌ (мактаб), طَالِبَةٌ (талаба қиз), سَيَّارَةٌ (машина). Истисноолар: أُمٌّ (она), أَرْضٌ (ер) — ة сиз, лекин муаннас." },
+        { label: "Тескари жинс қоидаси (3–10 ва 13–19)", text: "Сон муаннас бўлса (ة билан тугаса), сўз музаккар (эркак) бўлади. Сон музаккар бўлса (ة сиз), сўз муаннас (урғочи) бўлади. Масалан: ثَلَاثَةُ كُتُبٍ (3 та китоб) — китоб музаккар, сон муаннас." },
+      ]
+    },
+    compare: [
+      ["Қоида", "1–2", "3–10", "11–12", "13–19", "20–99"],
+      ["Сўз шакли", "Бирлик", "Кўплик", "Бирлик", "Бирлик", "Бирлик"],
+      ["Танвин тури", "Замма ٌ", "Касра ٍ", "Фатҳа ً", "Фатҳа ً", "Фатҳа ً"],
+      ["Сон ўрни", "Кейин", "Олдин", "Олдин", "Олдин", "Олдин"],
+      ["Жинс", "Мос", "Тескари", "Мос", "Тескари", "Тескари/Мос"],
+    ]
+  }
+};
+
+function showDB(){
+  show('s-db');
+  renderDB();
+}
+
+function renderDB(){
+  const d = DB_DATA[lang];
+  document.getElementById('db-title').textContent = d.title;
+  
+  let html = '';
+  
+  // Sections
+  d.sections.forEach(s => {
+    html += `<div style="background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px;border-left:4px solid ${s.color}">
+      <div style="font-size:16px;font-weight:900;color:${s.color};margin-bottom:10px">${s.range}</div>
+      <div style="font-size:14px;line-height:1.7;margin-bottom:12px;color:var(--text)">${s.rule}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+        ${s.examples.map(e=>`<div style="background:rgba(0,0,0,.3);border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <span style="font-size:12px;color:var(--muted)">${e.uz}</span>
+          <span style="font-family:'Traditional Arabic','Amiri',serif;font-size:24px;color:${s.color};direction:rtl">${e.ar}</span>
+        </div>`).join('')}
+      </div>
+      <div style="font-size:12px;color:var(--muted);font-style:italic;border-top:1px solid var(--border);padding-top:8px">💡 ${s.note}</div>
+    </div>`;
+  });
+  
+  // Gender section
+  const g = d.gender;
+  html += `<div style="background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px;border-left:4px solid ${g.color}">
+    <div style="font-size:16px;font-weight:900;color:${g.color};margin-bottom:12px">${g.title}</div>
+    ${g.rules.map(r=>`<div style="margin-bottom:12px;padding:12px;background:rgba(0,0,0,.25);border-radius:10px">
+      <div style="font-size:13px;font-weight:800;color:#ff8a73;margin-bottom:5px">${r.label}</div>
+      <div style="font-size:13px;line-height:1.7;color:var(--text)">${r.text}</div>
+    </div>`).join('')}
+  </div>`;
+  const c = d.compare;
+  html += `<div style="background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:800;color:var(--gold);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px">📊 Qiyosiy jadval</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        ${c.map((row,ri)=>`<tr>${row.map((cell,ci)=>`<${ri===0||ci===0?'th':'td'} style="padding:8px 10px;border:1px solid var(--border);text-align:center;${ri===0?'background:rgba(240,192,64,.1);color:var(--gold);font-weight:800':''};${ci===0?'font-weight:700;text-align:left;':''}">${cell}</${ri===0||ci===0?'th':'td'}>`).join('')}</tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+  
+  document.getElementById('dbContent').innerHTML = html;
+}
+
+function downloadDB(){
+  // Telegram/Files va boshqa ilovalar ichidagi sandboxed webview'larda
+  // window.print() ishlamaydi yoki hech narsa bermaydi.
+  // Shu sabab avval brauzerda ochilganini tekshiramiz.
+  var canPrint = (typeof window.print === 'function');
+  var inBrowser = (window.top === window.self) && !!window.chrome || /Safari|CriOS|FxiOS/i.test(navigator.userAgent);
+
+  if(!canPrint){
+    alert(lang==='kirill'
+      ? 'Бу муҳитда чоп этиш мумкин эмас.\n\nИлтимос, файлни Safari ёки Chrome браузерида очинг, сўнг бу тугмани қайта босинг.'
+      : "Bu muhitda chop etish mumkin emas.\n\nIltimos, faylni Safari yoki Chrome brauzerida oching, so'ng bu tugmani qayta bosing.");
+    return;
+  }
+
+  var style = document.createElement('style');
+  style.id = 'print-style';
+  var css = '@media print {';
+  css += 'body * { visibility: hidden !important; }';
+  css += '#s-db, #s-db * { visibility: visible !important; }';
+  css += '#s-db { position:fixed !important; top:0; left:0; width:100%; padding:20px !important; background:#fff !important; color:#000 !important; }';
+  css += 'button { display:none !important; }';
+  css += 'table { border-collapse:collapse !important; width:100% !important; }';
+  css += 'th, td { border:1px solid #ccc !important; padding:6px !important; color:#000 !important; background:#fff !important; }';
+  css += 'th { background:#f0e8c0 !important; }';
+  css += '}';
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  try{
+    setTimeout(function(){
+      window.print();
+      setTimeout(function(){ var s=document.getElementById('print-style'); if(s)s.remove(); }, 1000);
+    }, 300);
+  }catch(e){
+    var s=document.getElementById('print-style'); if(s)s.remove();
+    alert(lang==='kirill'
+      ? 'Чоп этишда хатолик юз берди. Файлни браузерда (Safari/Chrome) очиб қайта уриниб кўринг.'
+      : "Chop etishda xatolik yuz berdi. Faylni brauzerda (Safari/Chrome) ochib qayta urinib ko'ring.");
+  }
+}
+
+// ========== TIL ==========
+let lang = 'lotin';
+const L = {
+  lotin: {
+    nameLabel:"Ismingiz", startBtn:"🚀 Boshlash", welcome:"Salom, %s! Bosqich tanlang:",
+    b1:"1-Bosqich", b1s:"Sonlar 1–10 · Tanvinli qoidalar",
+    b2:"2-Bosqich", b2s:"Sonlar 11–20 · Tanvinli fatha",
+    b3:"3-Bosqich", b3s:"Sonlar 21–99 · Aralash sonlar",
+    b4:"4-Bosqich", b4s:"Gap tuzish · So'zlarni tartibga keltirish",
+    dbBtn:"📖 Ma'lumot bazasi", dbSub:"Sonlar qoidasi 1–99 · Ko'rib yuklab olish",
+    theory:"📚 Nazariy test", practice:"✏️ Amaliy mashq",
+    qLabel1:"Qoidani tanlang:", qLabel2:"To'g'ri shaklni toping:",
+    next:"Keyingi →", menu:"← Menyu",
+    correct:"✅ To'g'ri!", wrong:"❌ Xato!",
+    resultTitle:"%s ning natijasi",
+    stT:"Savol", stO:"To'g'ri", stE:"Xato",
+    errTitle:"📊 Barcha natijalar",
+    noErr:"✅ Xato yo'q! Ajoyib!",
+    restart:"🔄 Qayta urinish", menuBtn:"← Bosh menyu",
+    good1:"Zo'r natija!", good2:"Yaxshi!", good3:"Yana mashq qiling!",
+    gtBadge:"✍️ Gap tuzish", gtUzLabel:"Quyidagi iborani arabchada tuzing:",
+    gtClear:"↺ Tozalash", gtCheck:"✅ Tekshirish",
+    gtOk:"✅ To'g'ri tartib!", gtBad:"❌ Tartib xato!",
+    gtCorrectAns:"To'g'ri javob:",
+    statsTitle:"📊 Statistika", statsTries:"marta", statsNoData:"Hali ishlamagan",
+    statsNote:"Bu statistika joriy sessiya uchun saqlanadi (sahifa yangilansa tozalanadi).",
+    statsMenuLabel:"Statistika", statsMenuSub:"Barcha bosqichlar yig'indisi",
+    gtLevelSub:"Darajani tanlang",
+    gtLvlBegTitle:"Boshlang'ich", gtLvlBegSub:"2 so'zli oddiy iboralar · 1–99 aralash",
+    gtLvlAdvTitle:"Advanced", gtLvlAdvSub:"Ot, sifat, fe'l aralash jumlalar · 11–99",
+  },
+  kirill: {
+    nameLabel:"Исмингиз", startBtn:"🚀 Бошлаш", welcome:"Салом, %s! Босқич танланг:",
+    b1:"1-Босқич", b1s:"Сонлар 1–10 · Танвинли қоидалар",
+    b2:"2-Босқич", b2s:"Сонлар 11–20 · Танвинли фатҳа",
+    b3:"3-Босқич", b3s:"Сонлар 21–99 · Аралаш сонлар",
+    b4:"4-Босқич", b4s:"Гап тузиш · Сўзларни тартибга келтириш",
+    dbBtn:"📖 Маълумот базаси", dbSub:"Сонлар қоидаси 1–99 · Кўриб юклаб олиш",
+    theory:"📚 Назарий тест", practice:"✏️ Амалий машқ",
+    qLabel1:"Қоидани танланг:", qLabel2:"Тўғри шаклни топинг:",
+    next:"Кейинги →", menu:"← Менью",
+    correct:"✅ Тўғри!", wrong:"❌ Хато!",
+    resultTitle:"%s нинг натижаси",
+    stT:"Савол", stO:"Тўғри", stE:"Хато",
+    errTitle:"📊 Барча натижалар",
+    noErr:"✅ Хато йўқ! Аъло!",
+    restart:"🔄 Қайта уриниш", menuBtn:"← Бош менью",
+    good1:"Зўр натижа!", good2:"Яхши!", good3:"Яна машқ қилинг!",
+    gtBadge:"✍️ Гап тузиш", gtUzLabel:"Қуйидаги иборани арабчада тузинг:",
+    gtClear:"↺ Тозалаш", gtCheck:"✅ Текшириш",
+    gtOk:"✅ Тўғри тартиб!", gtBad:"❌ Тартиб хато!",
+    gtCorrectAns:"Тўғри жавоб:",
+    statsTitle:"📊 Статистика", statsTries:"марта", statsNoData:"Ҳали ишламаган",
+    statsNote:"Бу статистика жорий сессия учун сақланади (саҳифа янгиланса тозаланади).",
+    statsMenuLabel:"Статистика", statsMenuSub:"Барча босқичлар йиғиндиси",
+    gtLevelSub:"Даражани танланг",
+    gtLvlBegTitle:"Бошланғич", gtLvlBegSub:"2 сўзли оддий иборалар · 1–99 аралаш",
+    gtLvlAdvTitle:"Advanced", gtLvlAdvSub:"От, сифат, феъл аралаш жумлалар · 11–99",
+  }
+};
+
+function t(k){ return L[lang][k]||k }
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach((b,i)=>{
+    b.classList.toggle('active',(i===0&&l==='lotin')||(i===1&&l==='kirill'));
+  });
+  applyLangUI();
+}
+function applyLangUI(){
+  document.getElementById('nameLabel').textContent=t('nameLabel');
+  document.getElementById('startBtn').textContent=t('startBtn');
+}
+
+// ========== KIRISH ==========
+function checkName(){
+  const v=document.getElementById('nameInput').value.trim();
+  document.getElementById('startBtn').disabled=v.length<2;
+}
+function tryStart(){
+  const v=document.getElementById('nameInput').value.trim();
+  if(v.length<2)return;
+  userName=v;
+  showMenu();
+}
+
+let userName='';
+
+function showMenu(){
+  show('s-menu');
+  document.getElementById('welcomeName').innerHTML=t('welcome').replace('%s','<span>'+userName+'</span>');
+  document.getElementById('m-b1').textContent=t('b1');
+  document.getElementById('m-b1s').textContent=t('b1s');
+  document.getElementById('m-b2').textContent=t('b2');
+  document.getElementById('m-b2s').textContent=t('b2s');
+  document.getElementById('m-b3').textContent=t('b3');
+  document.getElementById('m-b3s').textContent=t('b3s');
+  document.getElementById('m-b4').textContent=t('b4');
+  document.getElementById('m-b4s').textContent=t('b4s');
+  document.getElementById('m-stats').textContent=t('statsMenuLabel');
+  document.getElementById('m-statss').textContent=t('statsMenuSub');
+}
+
+function goMenu(){ show('s-menu'); showMenu(); }
+
+// ========== DATA ==========
+const WORDS=[
+  {s:"كِتَابٌ",p:"كُتُبٍ",sf:"كِتَابًا",uz:"kitob"},
+  {s:"قَلَمٌ",p:"أَقْلَامٍ",sf:"قَلَمًا",uz:"qalam"},
+  {s:"بَيْتٌ",p:"بُيُوتٍ",sf:"بَيْتًا",uz:"uy"},
+  {s:"وَلَدٌ",p:"أَوْلَادٍ",sf:"وَلَدًا",uz:"bola"},
+  {s:"طَالِبٌ",p:"طُلَّابٍ",sf:"طَالِبًا",uz:"talaba"},
+  {s:"كُرْسِيٌّ",p:"كَرَاسِيَّ",sf:"كُرْسِيًّا",uz:"stul"},
+  {s:"بَابٌ",p:"أَبْوَابٍ",sf:"بَابًا",uz:"eshik"},
+  {s:"نَهْرٌ",p:"أَنْهَارٍ",sf:"نَهْرًا",uz:"daryo"},
+  {s:"مَسْجِدٌ",p:"مَسَاجِدَ",sf:"مَسْجِدًا",uz:"masjid"},
+  {s:"حَقِيبَةٌ",p:"حَقَائِبَ",sf:"حَقِيبَةً",uz:"sumka"},
+  {s:"مَدْرَسَةٌ",p:"مَدَارِسَ",sf:"مَدْرَسَةً",uz:"maktab"},
+  {s:"سَيَّارَةٌ",p:"سَيَّارَاتٍ",sf:"سَيَّارَةً",uz:"mashina"},
+  {s:"طَائِرَةٌ",p:"طَائِرَاتٍ",sf:"طَائِرَةً",uz:"samolyot"},
+  {s:"مُعَلِّمٌ",p:"مُعَلِّمِينَ",sf:"مُعَلِّمًا",uz:"o'qituvchi"},
+  {s:"كَلْبٌ",p:"كِلَابٍ",sf:"كَلْبًا",uz:"it"},
+  {s:"قِطَّةٌ",p:"قِطَطٍ",sf:"قِطَّةً",uz:"mushuk"},
+  {s:"شَجَرَةٌ",p:"أَشْجَارٍ",sf:"شَجَرَةً",uz:"daraxt"},
+  {s:"وَرْدَةٌ",p:"وُرُودٍ",sf:"وَرْدَةً",uz:"gul"},
+];
+
+// Sifatlar (adjectives): muzakkar birlik shakli
+const SIFATLAR=[
+  {ar:"كَبِيرٌ",uz:"katta",uzK:"катта"},
+  {ar:"صَغِيرٌ",uz:"kichik",uzK:"кичик"},
+  {ar:"جَدِيدٌ",uz:"yangi",uzK:"янги"},
+  {ar:"قَدِيمٌ",uz:"eski",uzK:"эски"},
+  {ar:"جَمِيلٌ",uz:"chiroyli",uzK:"чиройли"},
+  {ar:"طَوِيلٌ",uz:"uzun",uzK:"узун"},
+  {ar:"قَصِيرٌ",uz:"qisqa",uzK:"қисқа"},
+  {ar:"ذَكِيٌّ",uz:"aqlli",uzK:"ақлли"},
+];
+
+// Fe'llar (verbs): u/ular uchun sodda shakl
+const FELLAR=[
+  {ar_u:"يَقْرَأُ",ar_ular:"يَقْرَءُونَ",uz_u:"o'qiydi",uz_ular:"o'qiydilar",uzK_u:"ўқийди",uzK_ular:"ўқийдилар"},
+  {ar_u:"يَكْتُبُ",ar_ular:"يَكْتُبُونَ",uz_u:"yozadi",uz_ular:"yozadilar",uzK_u:"ёзади",uzK_ular:"ёзадилар"},
+  {ar_u:"يَذْهَبُ",ar_ular:"يَذْهَبُونَ",uz_u:"boradi",uz_ular:"boradilar",uzK_u:"боради",uzK_ular:"борадилар"},
+  {ar_u:"يَجْلِسُ",ar_ular:"يَجْلِسُونَ",uz_u:"o'tiradi",uz_ular:"o'tiradilar",uzK_u:"ўтиради",uzK_ular:"ўтирадилар"},
+  {ar_u:"يَأْكُلُ",ar_ular:"يَأْكُلُونَ",uz_u:"yeydi",uz_ular:"yeydilar",uzK_u:"ейди",uzK_ular:"ейдилар"},
+  {ar_u:"يَلْعَبُ",ar_ular:"يَلْعَبُونَ",uz_u:"o'ynaydi",uz_ular:"o'ynaydilar",uzK_u:"ўйнайди",uzK_ular:"ўйнайдилар"},
+  {ar_u:"يَفْهَمُ",ar_ular:"يَفْهَمُونَ",uz_u:"tushunadi",uz_ular:"tushunadilar",uzK_u:"тушунади",uzK_ular:"тушунадилар"},
+];
+
+// 5 ta nazariy + 5 ta amaliy = 10, lekin biz 5 tadan qaytaramiz
+// Har safar shuffle bo'ladi
+
+const TH={
+  1:[
+    {
+      q:{lotin:"1 va 2 soni bilan so'z oxiri qanday harakat oladi?",kirill:"1 ва 2 сони билан сўз охири қандай ҳаракат олади?"},
+      opts:[
+        {lotin:"Tanvinli zamma (ٌ) — birlik, bir xil jins",kirill:"Танвинли замма (ٌ) — бирлик, бир хил жинс",c:true},
+        {lotin:"Tanvinli fatha (ً) — birlik, o'zgarmas",kirill:"Танвинли фатҳа (ً) — бирлик, ўзгармас",c:false},
+        {lotin:"Tanvinli kasra (ٍ) — ko'plik, teskari jins",kirill:"Танвинли касра (ٍ) — кўплик, тескари жинс",c:false},
+      ],
+      hint:{lotin:"1–2 soni: Tanvinli ZAMMA (ٌ), birlik, bir xil jins.",kirill:"1–2 сони: Танвинли ЗАММА (ٌ), бирлик, бир хил жинс."}
+    },
+    {
+      q:{lotin:"3–10 oralig'ida so'z qanday shaklda keladi?",kirill:"3–10 оралиғида сўз қандай шаклда келади?"},
+      opts:[
+        {lotin:"Ko'plikda, Tanvinli kasra (ٍ) bilan",kirill:"Кўпликда, Танвинли касра (ٍ) билан",c:true},
+        {lotin:"Birlikda, Tanvinli fatha (ً) bilan",kirill:"Бирликда, Танвинли фатҳа (ً) билан",c:false},
+        {lotin:"Birlikda, Tanvinli zamma (ٌ) bilan",kirill:"Бирликда, Танвинли замма (ٌ) билан",c:false},
+      ],
+      hint:{lotin:"3–10: so'z DOIM ko'plikda + Tanvinli kasra (ٍ).",kirill:"3–10: сўз ДОИМ кўпликда + Танвинли касра (ٍ)."}
+    },
+    {
+      q:{lotin:"3–10 da son va so'z jinsi qanday bo'ladi?",kirill:"3–10 да сон ва сўз жинси қандай бўлади?"},
+      opts:[
+        {lotin:"TESKARI — son muannas bo'lsa, so'z muzakkar",kirill:"ТЕСКАРИ — сон муаннас бўлса, сўз музаккар",c:true},
+        {lotin:"BIR XIL — son va so'z har doim mos jinsda",kirill:"БИР ХИЛ — сон ва сўз ҳар доим мос жинсда",c:false},
+        {lotin:"ARALASH — jins qoidasi yo'q",kirill:"АРАЛАШ — жинс қоидаси йўқ",c:false},
+      ],
+      hint:{lotin:"3–10: son va so'z TESKARI jinsda bo'ladi.",kirill:"3–10: сон ва сўз ТЕСКАРИ жинсда бўлади."}
+    },
+    {
+      q:{lotin:"كِتَابٌ وَاحِدٌ iborasida son qayerda turadi?",kirill:"كِتَابٌ وَاحِدٌ иборасида сон қаерда туради?"},
+      opts:[
+        {lotin:"So'zdan KEYIN — 1 va 2 soni har doim keyin",kirill:"Сўздан КЕЙИН — 1 ва 2 сони ҳар доим кейин",c:true},
+        {lotin:"So'zdan OLDIN — 1 va 2 soni doim oldin",kirill:"Сўздан ОЛДИН — 1 ва 2 сони доим олдин",c:false},
+        {lotin:"Istalgan joyda — tartib muhim emas",kirill:"Исталган жойда — тартиб муҳим эмас",c:false},
+      ],
+      hint:{lotin:"1–2 soni: so'z oldin, son keyin: كِتَابٌ وَاحِدٌ",kirill:"1–2 сони: сўз олдин, сон кейин: كِتَابٌ وَاحِدٌ"}
+    },
+    {
+      q:{lotin:"Qaysi misol 3–10 qoidasiga mos keladi?",kirill:"Қайси мисол 3–10 қоидасига мос келади?"},
+      opts:[
+        {lotin:"ثَلَاثَةُ كُتُبٍ — son oldin, ko'plik, kasra",kirill:"ثَلَاثَةُ كُتُبٍ — сон олдин, кўплик, касра",c:true},
+        {lotin:"ثَلَاثَةُ كِتَابًا — son oldin, birlik, fatha",kirill:"ثَلَاثَةُ كِتَابًا — сон олдин, бирлик, фатҳа",c:false},
+        {lotin:"كِتَابٌ ثَلَاثَةٌ — so'z oldin, zamma",kirill:"كِتَابٌ ثَلَاثَةٌ — сўз олдин, замма",c:false},
+      ],
+      hint:{lotin:"3–10: SON OLDIN + ko'plik + Tanvinli kasra (ٍ).",kirill:"3–10: СОН ОЛДИН + кўплик + Танвинли касра (ٍ)."}
+    },
+  ],
+  2:[
+    {
+      q:{lotin:"11–20 sonlaridan keyin so'z qaysi shaklda keladi?",kirill:"11–20 сонларидан кейин сўз қайси шаклда келади?"},
+      opts:[
+        {lotin:"Birlikda, Tanvinli fatha (ً) bilan",kirill:"Бирликда, Танвинли фатҳа (ً) билан",c:true},
+        {lotin:"Ko'plikda, Tanvinli kasra (ٍ) bilan",kirill:"Кўпликда, Танвинли касра (ٍ) билан",c:false},
+        {lotin:"Birlikda, Tanvinli zamma (ٌ) bilan",kirill:"Бирликда, Танвинли замма (ٌ) билан",c:false},
+      ],
+      hint:{lotin:"11–20: so'z DOIM birlikda + Tanvinli FATHA (ً).",kirill:"11–20: сўз ДОИМ бирликда + Танвинли ФАТҲА (ً)."}
+    },
+    {
+      q:{lotin:"أَحَدَ عَشَرَ كِتَابًا iborasida كِتَابًا nima uchun fatha?",kirill:"أَحَدَ عَشَرَ كِتَابًا иборасида كِتَابًا нима учун фатҳа?"},
+      opts:[
+        {lotin:"11–20 dan keyin so'z doim birlik + Tanvinli fatha oladi",kirill:"11–20 дан кейин сўз доим бирлик + Танвинли фатҳа олади",c:true},
+        {lotin:"كِتَابًا so'zi o'zi har doim shunday yoziladi",kirill:"كِتَابًا сўзи ўзи ҳар доим шундай ёзилади",c:false},
+        {lotin:"11 soni muannas bo'lgani uchun fatha keladi",kirill:"11 сони муаннас бўлгани учун фатҳа келади",c:false},
+      ],
+      hint:{lotin:"11–20 qoidasi: son + BIRLIK so'z + Tanvinli FATHA.",kirill:"11–20 қоидаси: сон + БИРЛИК сўз + Танвинли ФАТҲА."}
+    },
+    {
+      q:{lotin:"11–20 da so'z HECH QACHON qaysi shaklda kelmaydi?",kirill:"11–20 да сўз ҲЕЧ ҚАЧОН қайси шаклда келмайди?"},
+      opts:[
+        {lotin:"Ko'plik + Tanvinli kasra (ٍ) — bu 3–10 qoidasi",kirill:"Кўплик + Танвинли касра (ٍ) — бу 3–10 қоидаси",c:true},
+        {lotin:"Birlik + Tanvinli fatha (ً) — to'g'ri qoida",kirill:"Бирлик + Танвинли фатҳа (ً) — тўғри қоида",c:false},
+        {lotin:"Muannas birlik + Tanvinli fatha (ً)",kirill:"Муаннас бирлик + Танвинли фатҳа (ً)",c:false},
+      ],
+      hint:{lotin:"11–20 da ko'plik + kasra HECH QACHON ishlatilmaydi.",kirill:"11–20 да кўплик + касра ҲЕЧ ҚАЧОН ишлатилмайди."}
+    },
+    {
+      q:{lotin:"To'g'ri iborani toping: 15 ta qalam",kirill:"Тўғри иборани топинг: 15 та қалам"},
+      opts:[
+        {lotin:"خَمْسَةَ عَشَرَ قَلَمًا (birlik + fatha)",kirill:"خَمْسَةَ عَشَرَ قَلَمًا (бирлик + фатҳа)",c:true},
+        {lotin:"خَمْسَةَ عَشَرَ أَقْلَامٍ (ko'plik + kasra)",kirill:"خَمْسَةَ عَشَرَ أَقْلَامٍ (кўплик + касра)",c:false},
+        {lotin:"خَمْسَةَ عَشَرَ قَلَمٌ (birlik + zamma)",kirill:"خَمْسَةَ عَشَرَ قَلَمٌ (бирлик + замма)",c:false},
+      ],
+      hint:{lotin:"15 ta qalam: خَمْسَةَ عَشَرَ قَلَمًا — birlik + Tanvinli fatha.",kirill:"15 та қалам: خَمْسَةَ عَشَرَ قَلَمًا — бирлик + Танвинли фатҳа."}
+    },
+    {
+      q:{lotin:"11–20 va 3–10 qoidalari qanday farq qiladi?",kirill:"11–20 ва 3–10 қоидалари қандай фарқ қилади?"},
+      opts:[
+        {lotin:"3–10: ko'plik+kasra; 11–20: birlik+fatha",kirill:"3–10: кўплик+касра; 11–20: бирлик+фатҳа",c:true},
+        {lotin:"3–10: birlik+fatha; 11–20: ko'plik+kasra",kirill:"3–10: бирлик+фатҳа; 11–20: кўплик+касра",c:false},
+        {lotin:"Ikkalasida bir xil — fatha ishlatiladi",kirill:"Иккаласида бир хил — фатҳа ишлатилади",c:false},
+      ],
+      hint:{lotin:"3–10 → ko'plik+kasra; 11–20 → birlik+fatha. Asosiy farq!",kirill:"3–10 → кўплик+касра; 11–20 → бирлик+фатҳа. Асосий фарқ!"}
+    },
+  ],
+  3:[
+    {
+      q:{lotin:"21–99 da sondan keyin so'z qanday keladi?",kirill:"21–99 да сондан кейин сўз қандай келади?"},
+      opts:[
+        {lotin:"Birlikda + Tanvinli fatha (ً)",kirill:"Бирликда + Танвинли фатҳа (ً)",c:true},
+        {lotin:"Ko'plikda + Tanvinli kasra (ٍ)",kirill:"Кўпликда + Танвинли касра (ٍ)",c:false},
+        {lotin:"Birlikda + Tanvinli zamma (ٌ)",kirill:"Бирликда + Танвинли замма (ٌ)",c:false},
+      ],
+      hint:{lotin:"21–99: so'z DOIM birlik + Tanvinli FATHA. 11–20 kabi!",kirill:"21–99: сўз ДОИМ бирлик + Танвинли ФАТҲА. 11–20 каби!"}
+    },
+    {
+      q:{lotin:"أَرْبَعَةٌ وَثَلَاثُونَ iborasidagi وَ nima uchun?",kirill:"أَرْبَعَةٌ وَثَلَاثُونَ иборасидаги وَ нима учун?"},
+      opts:[
+        {lotin:"Bir xonali son va o'nlikni bog'lash uchun",kirill:"Бир хонали сон ва ўнликни боғлаш учун",c:true},
+        {lotin:"So'z va son o'rtasida ajratish belgisi",kirill:"Сўз ва сон ўртасида ажратиш белгиси",c:false},
+        {lotin:"Grammatik to'ldirish — majburiy emas",kirill:"Грамматик тўлдириш — мажбурий эмас",c:false},
+      ],
+      hint:{lotin:"Aralash son: BIR XONALI + وَ + O'NLIK. Tartib doim shunday.",kirill:"Аралаш сон: БИР ХОНАЛИ + وَ + ЎНЛИК. Тартиб доим шундай."}
+    },
+    {
+      q:{lotin:"Qaysi misol 21–99 qoidasiga to'g'ri emas?",kirill:"Қайси мисол 21–99 қоидасига тўғри эмас?"},
+      opts:[
+        {lotin:"خَمْسَةٌ وَعِشْرُونَ كُتُبٍ — ko'plik+kasra (XATO)",kirill:"خَمْسَةٌ وَعِشْرُونَ كُتُبٍ — кўплик+касра (ХАТО)",c:true},
+        {lotin:"خَمْسَةٌ وَعِشْرُونَ كِتَابًا — birlik+fatha",kirill:"خَمْسَةٌ وَعِشْرُونَ كِتَابًا — бирлик+фатҳа",c:false},
+        {lotin:"سَبْعَةٌ وَأَرْبَعُونَ قَلَمًا — birlik+fatha",kirill:"سَبْعَةٌ وَأَرْبَعُونَ قَلَمًا — бирлик+фатҳа",c:false},
+      ],
+      hint:{lotin:"21–99 da ko'plik + kasra ISHLATILMAYDI. Doim birlik+fatha.",kirill:"21–99 да кўплик + касра ИШЛАТИЛМАЙДИ. Доим бирлик+фатҳа."}
+    },
+    {
+      q:{lotin:"21–99 va 11–20 qoidalari qanday o'xshash?",kirill:"21–99 ва 11–20 қоидалари қандай ўхшаш?"},
+      opts:[
+        {lotin:"Ikkalasida so'z birlik + Tanvinli fatha oladi",kirill:"Иккаласида сўз бирлик + Танвинли фатҳа олади",c:true},
+        {lotin:"Ikkalasida so'z ko'plik + Tanvinli kasra oladi",kirill:"Иккаласида сўз кўплик + Танвинли касра олади",c:false},
+        {lotin:"Ikkalasida son va so'z teskari jinsda",kirill:"Иккаласида сон ва сўз тескари жинсда",c:false},
+      ],
+      hint:{lotin:"11–20 va 21–99: bir xil — birlik + Tanvinli FATHA.",kirill:"11–20 ва 21–99: бир хил — бирлик + Танвинли ФАТҲА."}
+    },
+    {
+      q:{lotin:"3–10 va 21–99 qoidalari qanday farq qiladi?",kirill:"3–10 ва 21–99 қоидалари қандай фарқ қилади?"},
+      opts:[
+        {lotin:"3–10: ko'plik+kasra; 21–99: birlik+fatha",kirill:"3–10: кўплик+касра; 21–99: бирлик+фатҳа",c:true},
+        {lotin:"3–10: birlik+fatha; 21–99: ko'plik+kasra",kirill:"3–10: бирлик+фатҳа; 21–99: кўплик+касра",c:false},
+        {lotin:"Farq yo'q — ikkalasi bir xil qoida",kirill:"Фарқ йўқ — иккаласи бир хил қоида",c:false},
+      ],
+      hint:{lotin:"3–10 → ko'plik+kasra; 21–99 → birlik+fatha. Katta farq!",kirill:"3–10 → кўплик+касра; 21–99 → бирлик+фатҳа. Катта фарқ!"}
+    },
+  ]
+};
+
+// Amaliy mashqlar generatori
+const SONS_12=[{n:1,ar:"وَاحِدٌ"},{n:2,ar:"اثْنَانِ"}];
+const SONS_310=[
+  {n:3,ar:"ثَلَاثَةُ"},{n:4,ar:"أَرْبَعَةُ"},{n:5,ar:"خَمْسَةُ"},
+  {n:6,ar:"سِتَّةُ"},{n:7,ar:"سَبْعَةُ"},{n:8,ar:"ثَمَانِيَةُ"},
+  {n:9,ar:"تِسْعَةُ"},{n:10,ar:"عَشَرَةُ"}
+];
+const SONS_1120=[
+  {n:11,ar:"أَحَدَ عَشَرَ"},{n:12,ar:"اثْنَا عَشَرَ"},{n:13,ar:"ثَلَاثَةَ عَشَرَ"},
+  {n:14,ar:"أَرْبَعَةَ عَشَرَ"},{n:15,ar:"خَمْسَةَ عَشَرَ"},{n:16,ar:"سِتَّةَ عَشَرَ"},
+  {n:17,ar:"سَبْعَةَ عَشَرَ"},{n:18,ar:"ثَمَانِيَةَ عَشَرَ"},{n:19,ar:"تِسْعَةَ عَشَرَ"},
+  {n:20,ar:"عِشْرُونَ"}
+];
+const SONS_AR=[
+  {n:21,ar:"وَاحِدٌ وَعِشْرُونَ"},{n:34,ar:"أَرْبَعَةٌ وَثَلَاثُونَ"},
+  {n:45,ar:"خَمْسَةٌ وَأَرْبَعُونَ"},{n:47,ar:"سَبْعَةٌ وَأَرْبَعُونَ"},
+  {n:54,ar:"أَرْبَعَةٌ وَخَمْسُونَ"},{n:65,ar:"خَمْسَةٌ وَسِتُّونَ"},
+  {n:76,ar:"سِتَّةٌ وَسَبْعُونَ"},{n:89,ar:"تِسْعَةٌ وَثَمَانُونَ"},
+  {n:98,ar:"ثَمَانِيَةٌ وَتِسْعُونَ"},{n:99,ar:"تِسْعَةٌ وَتِسْعُونَ"}
+];
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function pick(a,n){return shuffle(a).slice(0,n)}
+
+function genP1(){
+  const qs=[];
+  const ws=pick(WORDS,5);
+  ws.forEach(w=>{
+    const r=Math.random();
+    let son,correct_ar,wrong1,wrong2,isType12;
+    if(r<0.4){
+      // 1-2
+      son=pick(SONS_12,1)[0];
+      isType12=true;
+      correct_ar=`${w.s} ${son.ar}`;
+      wrong1=`${w.p} ${son.ar}`;
+      wrong2=`${w.sf} ${son.ar}`;
+    } else {
+      // 3-10
+      son=pick(SONS_310,1)[0];
+      isType12=false;
+      correct_ar=`${son.ar} ${w.p}`;
+      wrong1=`${son.ar} ${w.sf}`;
+      wrong2=`${son.ar} ${w.s}`;
+    }
+    const hint_l=isType12
+      ? `1–2 soni: so'z birlik + Tanvinli zamma (ٌ). Son so'zdan KEYIN.`
+      : `3–10 soni: so'z ko'plik + Tanvinli kasra (ٍ). Son OLDIN.`;
+    const hint_k=isType12
+      ? `1–2 сони: сўз бирлик + Танвинли замма (ٌ). Сон сўздан КЕЙИН.`
+      : `3–10 сони: сўз кўплик + Танвинли касра (ٍ). Сон ОЛДИН.`;
+    const opts=[
+      {lotin:`${correct_ar}`,kirill:`${correct_ar}`,c:true,ar_only:correct_ar},
+      {lotin:`${wrong1}`,kirill:`${wrong1}`,c:false,ar_only:wrong1},
+      {lotin:`${wrong2}`,kirill:`${wrong2}`,c:false,ar_only:wrong2},
+    ];
+    qs.push({
+      type:'practice',
+      q:{lotin:`"${son.n} ta ${w.uz}" — to'g'ri shaklni toping`,kirill:`"${son.n} та ${w.uz}" — тўғри шаклни топинг`},
+      opts:shuffle(opts),
+      ar:correct_ar,
+      hint:{lotin:hint_l,kirill:hint_k}
+    });
+  });
+  return qs;
+}
+
+function genP2(){
+  const ws=pick(WORDS,5);
+  return ws.map(w=>{
+    const son=pick(SONS_1120,1)[0];
+    const correct_ar=`${son.ar} ${w.sf}`;
+    const opts=shuffle([
+      {lotin:`${correct_ar}`,kirill:`${correct_ar}`,c:true,ar_only:correct_ar},
+      {lotin:`${son.ar} ${w.p}`,kirill:`${son.ar} ${w.p}`,c:false,ar_only:`${son.ar} ${w.p}`},
+      {lotin:`${son.ar} ${w.s}`,kirill:`${son.ar} ${w.s}`,c:false,ar_only:`${son.ar} ${w.s}`},
+    ]);
+    return {
+      type:'practice',
+      q:{lotin:`"${son.n} ta ${w.uz}" — to'g'ri shaklni toping`,kirill:`"${son.n} та ${w.uz}" — тўғри шаклни топинг`},
+      opts,ar:correct_ar,
+      hint:{lotin:`11–20: so'z BIRLIK + Tanvinli FATHA (ً).`,kirill:`11–20: сўз БИРЛИК + Танвинли ФАТҲА (ً).`}
+    };
+  });
+}
+
+function genP3(){
+  const ws=pick(WORDS,5);
+  return ws.map(w=>{
+    const son=pick(SONS_AR,1)[0];
+    const correct_ar=`${son.ar} ${w.sf}`;
+    const opts=shuffle([
+      {lotin:`${correct_ar}`,kirill:`${correct_ar}`,c:true,ar_only:correct_ar},
+      {lotin:`${son.ar} ${w.p}`,kirill:`${son.ar} ${w.p}`,c:false,ar_only:`${son.ar} ${w.p}`},
+      {lotin:`${son.ar} ${w.s}`,kirill:`${son.ar} ${w.s}`,c:false,ar_only:`${son.ar} ${w.s}`},
+    ]);
+    return {
+      type:'practice',
+      q:{lotin:`"${son.n} ta ${w.uz}" — to'g'ri shaklni toping`,kirill:`"${son.n} та ${w.uz}" — тўғри шаклни топинг`},
+      opts,ar:correct_ar,
+      hint:{lotin:`21–99: so'z DOIM birlik + Tanvinli FATHA (ً).`,kirill:`21–99: сўз ДОИМ бирлик + Танвинли ФАТҲА (ً).`}
+    };
+  });
+}
+
+// ========== QUIZ ENGINE ==========
+let questions=[],qIdx=0,score=0,errors=[],curBosqich=1,answeredLog=[];
+
+function startBosqich(n){
+  curBosqich=n;
+  // 5 nazariy + 5 amaliy = 10, shuffle ichida
+  let th=shuffle(TH[n]).slice(0,5).map(q=>({...q,type:'theory',opts:shuffle(q.opts)}));
+  let pr=n===1?genP1():n===2?genP2():genP3();
+  // Aralash: nazariy va amaliy galma-gal emas, to'liq shuffle
+  questions=shuffle([...th,...pr]);
+  qIdx=0;score=0;errors=[];answeredLog=[];
+  show('s-quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[qIdx];
+  const total=questions.length;
+  document.getElementById('qInfo').textContent=`${qIdx+1} / ${total}`;
+  document.getElementById('qScore').textContent=`⭐ ${score}`;
+  document.getElementById('progBar').style.width=`${Math.round(qIdx/total*100)}%`;
+
+  const isT=q.type==='theory';
+  const badge=document.getElementById('typeBadge');
+  badge.className='type-badge '+(isT?'badge-theory':'badge-practice');
+  badge.textContent=isT?t('theory'):t('practice');
+
+  document.getElementById('qLabel').textContent=isT?t('qLabel1'):t('qLabel2');
+  // Savol vaqtida arabcha YASHIRILADI — faqat o'zbekcha savol
+  let qhtml=`<div style="font-size:17px;font-weight:700;line-height:1.6;margin-bottom:10px">${q.q[lang]}</div>`;
+  document.getElementById('qText').innerHTML=qhtml;
+
+  // Options — faqat arabcha, hech qanday✗ belgisi yo'q
+  const g=document.getElementById('opts');
+  g.innerHTML='';
+  const keys=['A','B','V'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    // Amaliy: faqat arabcha matn ko'rsatiladi (katta shrift)
+    // Nazariy: o'zbekcha variant matni
+    let content='';
+    if(q.type==='practice'){
+      // Arabcha matnni optdan olish: lotin matnining boshidagi arabcha qism
+      const arText=o.ar_only||o.lotin.split(' —')[0].replace(/[✓✗]/g,'').trim();
+      content=`<span style="font-family:'Traditional Arabic','Amiri',serif;font-size:26px;direction:rtl;line-height:1.5">${arText}</span>`;
+    } else {
+      content=`<span style="font-size:14px;line-height:1.5">${o[lang].replace(/[✓✗]/g,'').trim()}</span>`;
+    }
+    btn.innerHTML=`<span class="opt-key">${keys[i]}</span>${content}`;
+    btn.onclick=()=>pick_answer(i,q);
+    g.appendChild(btn);
+  });
+
+  document.getElementById('fb').className='fb';
+  document.getElementById('fb').innerHTML='';
+  document.getElementById('btnNext').className='btn-next';
+  document.getElementById('btnBack').className='btn-back-sm';
+}
+
+function pick_answer(idx,q){
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const isOk=q.opts[idx].c;
+  const okIdx=q.opts.findIndex(o=>o.c);
+
+  btns[okIdx].classList.add('correct');
+  if(!isOk){btns[idx].classList.add('wrong');errors.push(q);}
+  else score++;
+
+  // Feedback: to'g'ri arabcha javob ko'rsatiladi
+  const okOpt=q.opts[okIdx];
+  const arCorrect=q.ar||(okOpt.ar_only||okOpt.lotin.split(' —')[0].replace(/[✓✗]/g,'').trim());
+
+  answeredLog.push({q:q.q[lang],ar:arCorrect,ok:isOk,hint:q.hint[lang]});
+
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(isOk?'ok':'bad');
+  fb.innerHTML=`<div class="fb-t">${isOk?t('correct'):t('wrong')}</div>
+    ${arCorrect?`<div style="font-family:'Traditional Arabic','Amiri',serif;font-size:32px;direction:rtl;text-align:center;color:var(--gold);padding:8px 0;line-height:1.5">${arCorrect}</div>`:''}
+    <div style="margin-top:6px">${q.hint[lang]}</div>
+    ${lang==='lotin'?`<div class="fb-kir">${q.hint.kirill}</div>`:`<div class="fb-kir">${q.hint.lotin}</div>`}`;
+
+  document.getElementById('btnNext').className='btn-next show';
+  document.getElementById('btnBack').className='btn-back-sm show';
+  document.getElementById('qScore').textContent=`⭐ ${score}`;
+}
+
+function nextQ(){
+  qIdx++;
+  if(qIdx>=questions.length) showResult();
+  else renderQ();
+}
+
+function showResult(){
+  show('s-result');
+  const total=questions.length;
+  const pct=Math.round(score/total*100);
+  let emoji='🎉',title=t('good1');
+  if(pct<50){emoji='😅';title=t('good3');}
+  else if(pct<80){emoji='👍';title=t('good2');}
+
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resName').innerHTML=t('resultTitle').replace('%s','<span>'+userName+'</span>');
+  document.getElementById('resBig').textContent=`${score}/${total}`;
+  document.getElementById('resPct').textContent=`${pct}% — ${title}`;
+  document.getElementById('stTotal').textContent=total;
+  document.getElementById('stOk').textContent=score;
+  document.getElementById('stErr').textContent=errors.length;
+  document.getElementById('stTL').textContent=t('stT');
+  document.getElementById('stOkL').textContent=t('stO');
+  document.getElementById('stErrL').textContent=t('stE');
+  document.getElementById('btnRestart').textContent=t('restart');
+  document.getElementById('btnRestart').onclick=function(){restartSame();};
+
+  renderResultLog(answeredLog);
+  saveSessionStat(curBosqich,score,total);
+}
+
+function renderResultLog(log){
+  const el=document.getElementById('errLog');
+  if(log.length===0){
+    el.innerHTML=`<div class="err-title" style="color:var(--correct)">${t('noErr')}</div>`;
+    return;
+  }
+  let h=`<div class="err-title">${t('errTitle')} (${log.length})</div>`;
+  log.forEach(e=>{
+    h+=`<div class="err-item">
+      <div class="err-q">${e.ok?'✅':'❌'} ${e.q}</div>
+      ${e.ar?`<span class="err-ar">${e.ar}</span>`:''}
+      ${e.hint?`<div class="err-hint">💡 ${e.hint}</div>`:''}
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+
+// ========== SESSIYA STATISTIKASI (xotirada, sahifa yangilanguncha) ==========
+const sessionStats={
+  1:{attempts:0,totalQ:0,totalOk:0,best:0},
+  2:{attempts:0,totalQ:0,totalOk:0,best:0},
+  3:{attempts:0,totalQ:0,totalOk:0,best:0},
+  4:{attempts:0,totalQ:0,totalOk:0,best:0},
+};
+
+function saveSessionStat(bosqich,ok,total){
+  const s=sessionStats[bosqich];
+  s.attempts++;
+  s.totalQ+=total;
+  s.totalOk+=ok;
+  const pct=Math.round(ok/total*100);
+  if(pct>s.best)s.best=pct;
+}
+
+function showStats(){
+  show('s-stats');
+  renderStats();
+}
+
+function renderStats(){
+  const names={1:t('b1'),2:t('b2'),3:t('b3'),4:t('b4')};
+  let jamiQ=0,jamiOk=0,jamiAttempts=0;
+  let rows='';
+
+  [1,2,3,4].forEach(n=>{
+    const s=sessionStats[n];
+    jamiQ+=s.totalQ;jamiOk+=s.totalOk;jamiAttempts+=s.attempts;
+    const pct=s.totalQ?Math.round(s.totalOk/s.totalQ*100):0;
+    rows+=`<div class="stat-row">
+      <div class="stat-row-name">${names[n]}</div>
+      <div class="stat-row-nums">
+        <span class="stat-row-pct" style="color:${pct>=80?'var(--correct)':pct>=50?'var(--gold)':'var(--wrong)'}">${s.attempts?pct+'%':'—'}</span>
+        <span class="stat-row-sub">${s.attempts?`${s.totalOk}/${s.totalQ} · ${s.attempts} marta`:t('statsNoData')}</span>
+      </div>
+    </div>`;
+  });
+
+  const totalPct=jamiQ?Math.round(jamiOk/jamiQ*100):0;
+  document.getElementById('statsTitle').textContent=t('statsTitle');
+  document.getElementById('statsBack').textContent=t('menu');
+  document.getElementById('statsTotalPct').textContent=jamiQ?`${totalPct}%`:'—';
+  document.getElementById('statsTotalSub').textContent=jamiQ?`${jamiOk}/${jamiQ} · ${jamiAttempts} ${t('statsTries')}`:t('statsNoData');
+  document.getElementById('statsRows').innerHTML=rows;
+  document.getElementById('statsNote').textContent=t('statsNote');
+}
+
+function restartSame(){startBosqich(curBosqich);}
+
+// ========== 4-BOSQICH: GAP TUZISH ==========
+let gtQuestions=[],gtIdx=0,gtScore=0,gtPicked=[],gtChecked=false,gtLog=[];
+
+function gtBuildPool(level){
+  const pool=[];
+  const ws=()=>WORDS[Math.floor(Math.random()*WORDS.length)];
+
+  if(level==='advanced'){
+    // Turli xil jumla shablonlari: ot, sifat, fe'l aralash
+    const allSons=[...SONS_1120,...SONS_AR];
+    allSons.forEach((son,idx)=>{
+      const w=WORDS[Math.floor(Math.random()*WORDS.length)];
+      const sif=SIFATLAR[idx%SIFATLAR.length];
+      const fel=FELLAR[idx%FELLAR.length];
+      const type=idx%4;
+      if(type===0){
+        // Shablon 1: "Bu yerda N ta ot bor"
+        pool.push({uz:`Bu yerda ${son.n} ta ${w.uz} bor`,uzK:`Бу ерда ${son.n} та ${w.uz} бор`,ar:`يُوجَدُ هُنَا ${son.ar} ${w.sf}`});
+      } else if(type===1){
+        // Shablon 2: "Men N ta ot ko'rdim"
+        pool.push({uz:`Men ${son.n} ta ${w.uz} ko'rdim`,uzK:`Мен ${son.n} та ${w.uz} кўрдим`,ar:`رَأَيْتُ ${son.ar} ${w.sf}`});
+      } else if(type===2){
+        // Shablon 3: "N ta talaba fe'l qiladi" (fe'l + son + ot)
+        pool.push({uz:`${son.n} ta talaba ${fel.uz_ular}`,uzK:`${son.n} та талаба ${fel.uzK_ular}`,ar:`${fel.ar_ular} ${son.ar} طَالِبًا`});
+      } else {
+        // Shablon 4: "Bu N ta sifat uy" (sifat bilan)
+        pool.push({uz:`Bu ${son.n} ta ${sif.uz} uy`,uzK:`Бу ${son.n} та ${sif.uz} уй`,ar:`هَذَا ${son.ar} بَيْتًا ${sif.ar}`});
+      }
+    });
+    return shuffle(pool).slice(0,10);
+  }
+
+  // Boshlang'ich: 1-2, 3-10, 11-20, 21-99 — barchasidan aralash 10 ta ibora
+  // 1-2 turi
+  SONS_12.forEach(son=>{
+    const w=ws();
+    pool.push({uz:`${son.n} ta ${w.uz}`,uzK:`${son.n} та ${w.uz}`,ar:`${w.s} ${son.ar}`});
+  });
+  // 3-10 turi
+  SONS_310.forEach(son=>{
+    const w=ws();
+    pool.push({uz:`${son.n} ta ${w.uz}`,uzK:`${son.n} та ${w.uz}`,ar:`${son.ar} ${w.p}`});
+  });
+  // 11-20 turi
+  SONS_1120.forEach(son=>{
+    const w=ws();
+    pool.push({uz:`${son.n} ta ${w.uz}`,uzK:`${son.n} та ${w.uz}`,ar:`${son.ar} ${w.sf}`});
+  });
+  // 21-99 turi
+  SONS_AR.forEach(son=>{
+    const w=ws();
+    pool.push({uz:`${son.n} ta ${w.uz}`,uzK:`${son.n} та ${w.uz}`,ar:`${son.ar} ${w.sf}`});
+  });
+
+  return shuffle(pool).slice(0,10);
+}
+
+let gtLevel='boshlangich';
+
+function chooseGtLevel(){
+  show('s-gt-level');
+  document.getElementById('gtLevelSub').textContent=t('gtLevelSub');
+  document.getElementById('gtLvlBegTitle').textContent=t('gtLvlBegTitle');
+  document.getElementById('gtLvlBegSub').textContent=t('gtLvlBegSub');
+  document.getElementById('gtLvlAdvTitle').textContent=t('gtLvlAdvTitle');
+  document.getElementById('gtLvlAdvSub').textContent=t('gtLvlAdvSub');
+  document.getElementById('gtLevelBack').textContent=t('menu');
+}
+
+function startGapTuzish(level){
+  gtLevel=level||gtLevel||'boshlangich';
+  gtQuestions=gtBuildPool(gtLevel);
+  gtIdx=0;gtScore=0;gtLog=[];
+  show('s-gt');
+  gtRender();
+}
+
+function gtRender(){
+  gtChecked=false;
+  gtPicked=[];
+  const q=gtQuestions[gtIdx];
+  const total=gtQuestions.length;
+
+  document.getElementById('gtInfo').textContent=`${gtIdx+1} / ${total}`;
+  document.getElementById('gtScore').textContent=`⭐ ${gtScore}`;
+  document.getElementById('gtProgBar').style.width=`${Math.round(gtIdx/total*100)}%`;
+  document.getElementById('gtBadge').textContent=t('gtBadge')+' · '+(gtLevel==='advanced'?'🔥 Advanced':t('gtLvlBegTitle'));
+  document.getElementById('gtUzLabel').textContent=t('gtUzLabel');
+  document.getElementById('gtUzText').textContent=lang==='kirill'?q.uzK:q.uz;
+
+  const words=q.ar.split(' ');
+  q._words=words;
+  q._order=shuffle(words.map((w,i)=>({w,i})));
+
+  const bank=document.getElementById('gtBank');
+  bank.innerHTML='';
+  q._order.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='gt-word';
+    btn.textContent=item.w;
+    btn.dataset.idx=item.i;
+    btn.onclick=()=>gtPick(item.i,item.w,btn);
+    bank.appendChild(btn);
+  });
+
+  gtRenderAnswer();
+  document.getElementById('gtFb').className='fb';
+  document.getElementById('gtFb').innerHTML='';
+  document.getElementById('gtBtnNext').className='btn-next';
+  document.getElementById('gtBtnBack').className='btn-back-sm show';
+  document.getElementById('gtClearBtn').style.display='block';
+}
+
+function gtRenderAnswer(){
+  const box=document.getElementById('gtAnswer');
+  box.innerHTML='';
+  box.className='gt-answer'+(gtPicked.length?' has-items':'');
+  gtPicked.forEach(p=>{
+    const chip=document.createElement('span');
+    chip.className='gt-chip';
+    chip.textContent=p.w;
+    box.appendChild(chip);
+  });
+}
+
+function gtPick(i,w,btn){
+  if(gtChecked)return;
+  btn.classList.add('used');
+  gtPicked.push({w,i});
+  gtRenderAnswer();
+
+  const q=gtQuestions[gtIdx];
+  if(gtPicked.length===q._words.length){
+    gtCheck();
+  }
+}
+
+function gtClear(){
+  if(gtChecked)return;
+  gtPicked=[];
+  gtRenderAnswer();
+  document.querySelectorAll('#gtBank .gt-word').forEach(b=>b.classList.remove('used'));
+}
+
+function gtCheck(){
+  gtChecked=true;
+  const q=gtQuestions[gtIdx];
+  const userOrder=gtPicked.map(p=>p.i);
+  const correctOrder=q._words.map((_,i)=>i);
+  const isOk=userOrder.every((v,idx)=>v===idx);
+
+  if(isOk)gtScore++;
+  document.getElementById('gtScore').textContent=`⭐ ${gtScore}`;
+  gtLog.push({q:lang==='kirill'?q.uzK:q.uz,ar:q.ar,ok:isOk,hint:''});
+
+  const box=document.getElementById('gtAnswer');
+  if(isOk) box.classList.add('has-items');
+  box.style.borderColor=isOk?'var(--correct)':'var(--wrong)';
+  Array.from(box.children).forEach(chip=>{
+    chip.style.borderColor=isOk?'var(--correct)':'var(--wrong)';
+    chip.style.color=isOk?'var(--correct)':'var(--wrong)';
+  });
+
+  const fb=document.getElementById('gtFb');
+  fb.className='fb show '+(isOk?'ok':'bad');
+  fb.innerHTML=`<div class="fb-t">${isOk?t('gtOk'):t('gtBad')}</div>
+    ${!isOk?`<div style="margin-top:6px">${t('gtCorrectAns')}</div>
+    <div style="font-family:'Traditional Arabic','Amiri',serif;font-size:30px;direction:rtl;text-align:center;color:var(--gold);padding:8px 0;line-height:1.5">${q.ar}</div>`:''}`;
+
+  document.getElementById('gtBtnNext').className='btn-next show';
+  document.getElementById('gtClearBtn').style.display='none';
+}
+
+function gtNext(){
+  gtIdx++;
+  if(gtIdx>=gtQuestions.length) gtShowResult();
+  else gtRender();
+}
+
+function gtShowResult(){
+  // 4-bosqichni ham umumiy hisobot ekraniga yo'naltiramiz
+  show('s-result');
+  const total=gtQuestions.length;
+  const pct=Math.round(gtScore/total*100);
+  let emoji='🎉',title=t('good1');
+  if(pct<50){emoji='😅';title=t('good3');}
+  else if(pct<80){emoji='👍';title=t('good2');}
+
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resName').innerHTML=t('resultTitle').replace('%s','<span>'+userName+'</span>');
+  document.getElementById('resBig').textContent=`${gtScore}/${total}`;
+  document.getElementById('resPct').textContent=`${pct}% — ${title}`;
+  document.getElementById('stTotal').textContent=total;
+  document.getElementById('stOk').textContent=gtScore;
+  document.getElementById('stErr').textContent=total-gtScore;
+  document.getElementById('stTL').textContent=t('stT');
+  document.getElementById('stOkL').textContent=t('stO');
+  document.getElementById('stErrL').textContent=t('stE');
+  document.getElementById('btnRestart').textContent=t('restart');
+  document.getElementById('btnRestart').onclick=function(){startGapTuzish();};
+
+  renderResultLog(gtLog);
+  saveSessionStat(4,gtScore,total);
+}
+
+// ========== UTIL ==========
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Init
+applyLangUI();
+</script>
+</body>
+</html>
